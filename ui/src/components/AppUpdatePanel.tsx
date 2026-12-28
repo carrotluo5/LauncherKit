@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, ExternalLink, RefreshCw } from 'lucide-react';
 import { formatBytes } from '../utils/format';
 
@@ -27,6 +27,8 @@ export interface AppUpdatePanelProps {
   routeChainText?: string;
   checkingText?: string;
   downloadingText?: string;
+  initialUpdate?: AppUpdateSummary | null;
+  onUpdateChange?: (update: AppUpdateSummary | null) => void;
   onCheck: () => Promise<AppUpdateSummary>;
   onPrepare: () => Promise<AppUpdateSummary>;
   onInstall: () => Promise<void>;
@@ -41,27 +43,39 @@ export function AppUpdatePanel({
   selectedSourceId = '',
   onSelectSource,
   routeChainText,
-  checkingText = '正在检查发布版本…',
-  downloadingText = '正在下载并校验更新包…',
+  checkingText = '正在检查更新…',
+  downloadingText = '正在下载更新…',
+  initialUpdate,
+  onUpdateChange,
   onCheck,
   onPrepare,
   onInstall,
   onOpenExternal,
 }: AppUpdatePanelProps) {
-  const [update, setUpdate] = useState<AppUpdateSummary | null>(null);
+  const [update, setUpdate] = useState<AppUpdateSummary | null>(initialUpdate ?? null);
   const [phase, setPhase] = useState<'idle' | 'checking' | 'downloading' | 'installing'>('idle');
   const [error, setError] = useState('');
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
   const busy = phase !== 'idle';
   const actionClass =
     'inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-xs font-medium text-white transition hover:bg-white/12 disabled:opacity-45';
   const selectedSource = sources.find((s) => s.id === selectedSourceId) ?? sources[0];
+
+  useEffect(() => {
+    if (initialUpdate !== undefined && phaseRef.current === 'idle') {
+      setUpdate(initialUpdate);
+    }
+  }, [initialUpdate]);
 
   async function handleCheck() {
     setPhase('checking');
     setError('');
     setUpdate(null);
     try {
-      setUpdate(await onCheck());
+      const next = await onCheck();
+      setUpdate(next);
+      onUpdateChange?.(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -75,6 +89,7 @@ export function AppUpdatePanel({
     try {
       const prepared = await onPrepare();
       setUpdate(prepared);
+      onUpdateChange?.(prepared);
       if (!prepared.available) {
         setPhase('idle');
         return;
@@ -93,14 +108,14 @@ export function AppUpdatePanel({
     : phase === 'downloading'
       ? downloadingText
       : phase === 'installing'
-        ? '正在关闭启动器并安装更新…'
+        ? '正在安装并重启…'
         : update?.available
-          ? `可更新到 v${update.latestVersion}${update.downloadBytes > 0 ? `（${formatBytes(update.downloadBytes)}）` : ''}${sourceSuffix}`
+          ? `发现新版本 v${update.latestVersion}${update.downloadBytes > 0 ? `（${formatBytes(update.downloadBytes)}）` : ''}${sourceSuffix}`
           : update
-            ? `当前版本已是最新版本${update.sourceName ? `（来源：${update.sourceName}）` : ''}。`
+            ? `已是最新版本${update.sourceName ? `（${update.sourceName}）` : ''}`
             : native
               ? ''
-              : '请在桌面启动器内检查更新。';
+              : '仅桌面端支持在线更新';
 
   return (
     <section className="w-full rounded-xl border border-white/10 bg-white/[0.03] p-4 text-left">
@@ -176,7 +191,7 @@ export function AppUpdatePanel({
             onClick={() => void handleInstall()}
           >
             <ArrowDownToLine className="h-3.5 w-3.5" />
-            <span>下载、安装并重启</span>
+            <span>立即更新</span>
           </button>
         )}
 
@@ -191,7 +206,7 @@ export function AppUpdatePanel({
             }
           >
             <ExternalLink className="h-3.5 w-3.5" />
-            <span>GitHub 发布说明</span>
+            <span>更新日志</span>
           </button>
         )}
       </div>

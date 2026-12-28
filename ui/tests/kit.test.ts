@@ -21,6 +21,7 @@ import {
   resolvePostLaunchAction,
   trayVisibilityToPatch,
 } from '../src/utils/settingsLogic.ts';
+import { scheduleStartupUpdateCheck } from '../src/utils/updateCheck.ts';
 
 test('centerCrop matches centered cover scaling across aspect ratios', () => {
   for (const [w, h] of [[1920, 1080], [1080, 1920], [1152, 716], [468, 265]]) {
@@ -391,4 +392,96 @@ test('formatPlaytimeSummary formats weekly and total hours and sanitizes invalid
   assert.equal(formatPlaytimeSummary(3.34, 114.42), '周时长：3.3 小时  总时长：114.4 小时');
   assert.equal(formatPlaytimeSummary(0, 0), '周时长：0.0 小时  总时长：0.0 小时');
   assert.equal(formatPlaytimeSummary(-1, Number.NaN), '周时长：0.0 小时  总时长：0.0 小时');
+});
+
+test('scheduleStartupUpdateCheck respects enabled, delay, errors, empty version, and cancellation', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+  let checked = 0;
+  const available: Array<{ available: boolean; latestVersion: string | null }> = [];
+
+  const noopCancel = scheduleStartupUpdateCheck({
+    enabled: false,
+    delayMs: 500,
+    check: async () => {
+      checked++;
+      return { available: true, latestVersion: '1.0.0' };
+    },
+    onAvailable: (info) => available.push(info),
+  });
+  t.mock.timers.tick(5000);
+  await flush();
+  assert.equal(checked, 0);
+  noopCancel();
+
+  scheduleStartupUpdateCheck({
+    enabled: true,
+    delayMs: 1500,
+    check: async () => {
+      checked++;
+      return { available: true, latestVersion: '0.2.1' };
+    },
+    onAvailable: (info) => available.push(info),
+  });
+  t.mock.timers.tick(1499);
+  assert.equal(checked, 0);
+  t.mock.timers.tick(1);
+  await flush();
+  assert.equal(checked, 1);
+  assert.deepEqual(available, [{ available: true, latestVersion: '0.2.1' }]);
+
+  scheduleStartupUpdateCheck({
+    enabled: true,
+    delayMs: 100,
+    check: async () => ({ available: false, latestVersion: '0.2.1' }),
+    onAvailable: (info) => available.push(info),
+  });
+  scheduleStartupUpdateCheck({
+    enabled: true,
+    delayMs: 100,
+    check: async () => ({ available: true, latestVersion: null }),
+    onAvailable: (info) => available.push(info),
+  });
+  scheduleStartupUpdateCheck({
+    enabled: true,
+    delayMs: 100,
+    check: async () => {
+      throw new Error('offline');
+    },
+    onAvailable: (info) => available.push(info),
+  });
+  t.mock.timers.tick(100);
+  await flush();
+  assert.equal(available.length, 1);
+
+  const cancelBefore = scheduleStartupUpdateCheck({
+    enabled: true,
+    delayMs: 500,
+    check: async () => {
+      checked++;
+      return { available: true, latestVersion: '9.9.9' };
+    },
+    onAvailable: (info) => available.push(info),
+  });
+  cancelBefore();
+  t.mock.timers.tick(1000);
+  await flush();
+  assert.equal(checked, 1);
+
+  let resolveInFlight!: (info: { available: boolean; latestVersion: string | null }) => void;
+  const cancelInFlight = scheduleStartupUpdateCheck({
+    enabled: true,
+    delayMs: 100,
+    check: () =>
+      new Promise((resolve) => {
+        resolveInFlight = resolve;
+      }),
+    onAvailable: (info) => available.push(info),
+  });
+  t.mock.timers.tick(100);
+  cancelInFlight();
+  resolveInFlight({ available: true, latestVersion: '2.0.0' });
+  await flush();
+  assert.equal(available.length, 1);
 });

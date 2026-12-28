@@ -40,6 +40,12 @@ export type {
   UpdateSourceOption,
 } from './components/AppUpdatePanel';
 
+export { UpdateAvailablePill } from './components/UpdateAvailablePill';
+export type { UpdateAvailablePillProps } from './components/UpdateAvailablePill';
+
+export { scheduleStartupUpdateCheck } from './utils/updateCheck';
+export type { StartupUpdateCheckOptions } from './utils/updateCheck';
+
 export { SidebarBottomButton } from './components/SidebarBottomButton';
 export type { SidebarBottomButtonProps } from './components/SidebarBottomButton';
 

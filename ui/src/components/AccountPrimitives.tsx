@@ -59,8 +59,9 @@ const SLOT_BADGE_CLASS = {
 export function AccountSlotRow({
   remark,
   subtitle,
+  subtitleTitle,
   enabled,
-  enabledTitle = '启用/禁用该账号在下拉框中显示',
+  enabledTitle = '在启动栏账号列表中显示',
   onToggleEnabled,
   toggleDisabled,
   badges = [],
@@ -72,12 +73,12 @@ export function AccountSlotRow({
   onSubmitEdit,
   onCancelEdit,
   backupLabel = '记录当前登录',
-  backupTitle = '把当前游戏客户端登录状态保存到此槽位',
+  backupTitle = '保存当前游戏登录态到此槽位',
   backupDisabled,
   onBackup,
   hasSnapshot,
   applyLabel = '应用',
-  applyTitle = '立即写入此账号缓存',
+  applyTitle = '立即切换到此账号',
   applyDisabled,
   onApply,
   defaultDisabled,
@@ -89,6 +90,7 @@ export function AccountSlotRow({
 }: {
   remark: string;
   subtitle?: string;
+  subtitleTitle?: string;
   enabled: boolean;
   enabledTitle?: string;
   onToggleEnabled: (enabled: boolean) => void;
@@ -182,7 +184,7 @@ export function AccountSlotRow({
             {subtitle && (
               <div
                 className="mt-0.5 truncate font-mono-tech text-[11px] text-zinc-400"
-                title={subtitle}
+                title={subtitleTitle ?? subtitle}
               >
                 {subtitle}
               </div>

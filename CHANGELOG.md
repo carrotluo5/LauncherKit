@@ -2,6 +2,18 @@
 
 All notable changes to `LauncherKit` are documented in this file.
 
+## [0.2.1] - 2026-12-28
+
+Additive startup auto-update check helpers, concise update panel defaults, and account row subtitle tooltip support.
+
+### Added
+- **`ui/src/utils/updateCheck.ts`**: `StartupUpdateCheckOptions` and `scheduleStartupUpdateCheck` (delayed non-blocking startup check, silent error handling, unmount/in-flight cancellation).
+- **`ui/src/components/UpdateAvailablePill.tsx`**: `UpdateAvailablePill` (`36px` top-bar pill with zero `backdrop-filter`).
+
+### Changed
+- **`ui/src/components/AppUpdatePanel.tsx`**: added optional `initialUpdate` and `onUpdateChange` props to sync startup check results with manual checks; simplified default status and action labels (`立即更新`, `更新日志`).
+- **`ui/src/components/AccountPrimitives.tsx`**: added optional `subtitleTitle` prop and simplified default tooltip labels on `AccountSlotRow`.
+
 ## [0.2.0] - 2026-12-28
 
 Additive UI unification and settings logic primitives for dual-island launchers.
