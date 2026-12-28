@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to `LauncherKit` are documented in this file.
+
+## [0.1.0] - 2026-12-28
+
+Initial extraction of shared launcher infrastructure into a standalone, domain-agnostic repository.
+
+### Added
+- **`LauncherKit.Core`** (`net10.0-windows10.0.17763.0`, x64):
+  - `LauncherKit.Core.Bridge`: `RpcRequest`, `RpcResponse` (with `ErrorCode` and `ErrorData`), `RpcEvent`, `IRpcStructuredException`, `BridgeArgReader`, `IBridgeMethodHandler<TContext>`, and `BridgeRpcProcessor<TContext>` (supports both raw JSON objects and JSON-encoded string payloads).
+  - `LauncherKit.Core.WebView`: `GhostWindowStyleDecision`, `WebViewGhostWindowPolicy`, and `WebViewResourcePolicy`.
+  - `LauncherKit.Core.Icons`: `WebsiteIconOptions`, `WebsiteIconProbeResult`, `WebsiteIconImportResult`, and `WebsiteIconService` (HTML title/icon discovery, magic-byte validation, atomic local import, virtual-host URL generation, and unused icon cleanup).
+  - `LauncherKit.Core.Bilibili`: `BilibiliAccountRow`, `BilibiliCacheSafety` (cache directory regex, reparse-point checks, path containment, bounded shared copy, SHA-256 helpers, INI reader, atomic directory replacement), and `BilibiliSqliteAccountReader` (pure-C# read-only SQLite 3 parser with WAL awareness, overflow page support, and secret redaction).
+  - `LauncherKit.Core.Updates`: `AppUpdateOptions`, `AppUpdateMirrorOption`, `AppUpdateMirrorEndpoint`, `AppUpdateInfo`, `AppUpdateMirrors` (`auto`, `direct`, selectable mirrors, legacy `preferMirror` mapping), and `AppUpdateService` (`latest.json` static manifest discovery with GitHub Releases API fallback, SHA-256 `FixedTimeEquals` verification, `ReleaseManifest.json` coverage & hash validation, path-traversal/symlink/reparse/device-name guards, atomic install & rollback, PID + mutex worker handshake, and optional legacy asset retirement).
+- **`LauncherKit.Host.Wpf`**: shared WPF/WebView2 host infrastructure (`DualIslandGeometry`, `DualIslandWindowHelper`, `WebViewGhostWindowGuard`, and `TrayMenuWindow`).
+- **`ui/`**: domain-agnostic React 19 + TypeScript primitives (`frost`, `StageFrost`, `ModalShell`, `ToastStack`, `format`, `useLowResourceMode`, `createBridgeClient`, and `kit.css`).
+- **`scripts/`**:
+  - `check-kit-sync.ps1`: verifies read-only submodule integrity, warns on uncommitted/unpushed sibling base repo changes, and checks upstream drift.
+  - `check-no-backdrop-filter.ps1`: rejects `backdrop-filter` and `backdrop-blur` inside UI source trees.
+  - `check-no-domain-leak.ps1`: rejects product-specific identifiers inside `src/` and `ui/`.
+- **`.github/workflows/ci.yml`**: Windows CI covering `dotnet test`, domain-leak check, backdrop-filter check, and Node 22 UI tests.

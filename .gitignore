@@ -1,0 +1,14 @@
+bin/
+obj/
+node_modules/
+.vs/
+out/
+release/
+*.user
+*.suo
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+TestResults/
+coverage/

@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check no domain leak
+        shell: pwsh
+        run: ./scripts/check-no-domain-leak.ps1
+
+      - name: Check no backdrop-filter
+        shell: pwsh
+        run: ./scripts/check-no-backdrop-filter.ps1 -Paths ui/src
+
+      - name: Run UI tests
+        shell: pwsh
+        run: node ui/tests/run.mjs
+
+      - name: Build and test .NET solution
+        shell: pwsh
+        run: dotnet test LauncherKit.sln -c Release -p:Platform=x64
