@@ -32,6 +32,11 @@
   box-shadow: 0 4px 20px rgb(0 0 0 / 16%);
 }
 
+/* Solid dark surface for the left island so AllowsTransparency never bleeds desktop icons. */
+.launcher-sidebar-island {
+  background-color: #18171a;
+}
+
 .launcher-island > :is(aside, main) {
   transition: filter 200ms cubic-bezier(0.33333, 1, 0.66667, 1);
 }

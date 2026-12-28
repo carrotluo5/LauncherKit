@@ -2,6 +2,19 @@
 
 All notable changes to `LauncherKit` are documented in this file.
 
+## [0.2.0] - 2026-12-28
+
+Additive UI unification and settings logic primitives for dual-island launchers.
+
+### Added
+- **`ui/src/utils/settingsLogic.ts`**: `PostLaunchAction`, `CloseWindowAction`, `resolvePostLaunchAction`, `postLaunchActionToPatch`, `closeActionToPatch`, `trayVisibilityToPatch`, and `formatPlaytimeSummary`.
+- **`ui/src/components/SettingsLayout.tsx`**: `KitCheckbox`, `SettingsModalLayout`, `SettingsGroup`, `SettingsToggle`, `SettingsSegmented`, `SettingsActionRow`, `AccentSwatchGrid`, and `LogsViewer`.
+- **`ui/src/components/AccountPrimitives.tsx`**: `AccountAddBar` and `AccountSlotRow` (non-wrapping status badges, single-line truncated metadata, custom `KitCheckbox`, inline rename, and two-step delete confirmation).
+- **`ui/src/components/PlaytimePill.tsx`**: uniform `PlaytimePill` displaying weekly and total playtime with optional expand chevron and trailing slot.
+- **`ui/src/components/AppUpdatePanel.tsx`**: callback-driven update panel with source pills, mode badge, optional route chain, and zero native selects/checkboxes.
+- **`ui/src/components/SidebarBottomButton.tsx`**: unified bottom-left `48×48` sidebar action button (`LayoutGrid` default).
+- **`ui/src/styles/kit.css`**: `.launcher-sidebar-island` solid dark surface eliminating desktop transparency bleed-through.
+
 ## [0.1.0] - 2026-12-28
 
 Initial extraction of shared launcher infrastructure into a standalone, domain-agnostic repository.

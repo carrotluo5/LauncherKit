@@ -1,0 +1,268 @@
+import { Check, Edit3, Plus, Save, Star, Trash2, Upload } from 'lucide-react';
+import { KitCheckbox } from './SettingsLayout';
+
+export interface AccountSlotBadge {
+  label: string;
+  tone?: 'accent' | 'success' | 'info' | 'neutral';
+}
+
+export function AccountAddBar({
+  value,
+  onChange,
+  onSubmit,
+  placeholder,
+  buttonLabel = '添加账号槽位',
+  disabled,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onSubmit: () => void;
+  placeholder: string;
+  buttonLabel?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !disabled && value.trim()) onSubmit();
+        }}
+        placeholder={placeholder}
+        className="min-w-0 flex-1 rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-white/40"
+      />
+      <button
+        type="button"
+        disabled={disabled || !value.trim()}
+        onClick={onSubmit}
+        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
+        style={{
+          backgroundColor: 'var(--accent)',
+          color: 'var(--accent-fg)',
+        }}
+      >
+        <Plus className="h-4 w-4" />
+        <span>{buttonLabel}</span>
+      </button>
+    </div>
+  );
+}
+
+const SLOT_BADGE_CLASS = {
+  success: 'bg-emerald-500/15 text-emerald-300',
+  info: 'bg-sky-500/15 text-sky-200',
+  neutral: 'bg-zinc-700/50 text-zinc-400',
+} as const;
+
+export function AccountSlotRow({
+  remark,
+  subtitle,
+  enabled,
+  enabledTitle = '启用/禁用该账号在下拉框中显示',
+  onToggleEnabled,
+  toggleDisabled,
+  badges = [],
+  isDefault,
+  isEditing,
+  editingText,
+  onEditingTextChange,
+  onStartEdit,
+  onSubmitEdit,
+  onCancelEdit,
+  backupLabel = '记录当前登录',
+  backupTitle = '把当前游戏客户端登录状态保存到此槽位',
+  backupDisabled,
+  onBackup,
+  hasSnapshot,
+  applyLabel = '应用',
+  applyTitle = '立即写入此账号缓存',
+  applyDisabled,
+  onApply,
+  defaultDisabled,
+  onSetDefault,
+  isConfirmDelete,
+  onRequestDelete,
+  onConfirmDelete,
+  onCancelDelete,
+}: {
+  remark: string;
+  subtitle?: string;
+  enabled: boolean;
+  enabledTitle?: string;
+  onToggleEnabled: (enabled: boolean) => void;
+  toggleDisabled?: boolean;
+  badges?: ReadonlyArray<AccountSlotBadge>;
+  isDefault: boolean;
+  isEditing: boolean;
+  editingText: string;
+  onEditingTextChange: (text: string) => void;
+  onStartEdit: () => void;
+  onSubmitEdit: () => void;
+  onCancelEdit: () => void;
+  backupLabel?: string;
+  backupTitle?: string;
+  backupDisabled?: boolean;
+  onBackup: () => void;
+  hasSnapshot: boolean;
+  applyLabel?: string;
+  applyTitle?: string;
+  applyDisabled?: boolean;
+  onApply?: () => void;
+  defaultDisabled?: boolean;
+  onSetDefault: () => void;
+  isConfirmDelete: boolean;
+  onRequestDelete: () => void;
+  onConfirmDelete: () => void;
+  onCancelDelete: () => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 transition-colors hover:bg-white/[0.045]">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <KitCheckbox
+          checked={enabled}
+          disabled={toggleDisabled}
+          title={enabledTitle}
+          ariaLabel={enabledTitle}
+          onChange={onToggleEnabled}
+        />
+
+        {isEditing ? (
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            <input
+              type="text"
+              value={editingText}
+              onChange={(e) => onEditingTextChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  onSubmitEdit();
+                } else if (e.key === 'Escape') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onCancelEdit();
+                }
+              }}
+              autoFocus
+              className="min-w-0 flex-1 rounded-lg border border-white/25 bg-black/50 px-2.5 py-1 text-sm text-white outline-none focus:border-white/45"
+            />
+            <button
+              type="button"
+              onClick={onSubmitEdit}
+              className="shrink-0 rounded-lg bg-emerald-500/20 p-1.5 text-emerald-300 hover:bg-emerald-500/30"
+              title="保存备注"
+            >
+              <Check className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ) : (
+          <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="truncate text-sm font-medium text-white" title={remark}>
+                {remark}
+              </span>
+              {badges.map((badge, idx) => (
+                <span
+                  key={`${badge.label}-${idx}`}
+                  className={`shrink-0 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] leading-none ${
+                    badge.tone === 'accent'
+                      ? 'font-semibold'
+                      : SLOT_BADGE_CLASS[badge.tone ?? 'neutral']
+                  }`}
+                  style={
+                    badge.tone === 'accent'
+                      ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }
+                      : undefined
+                  }
+                >
+                  {badge.label}
+                </span>
+              ))}
+            </div>
+            {subtitle && (
+              <div
+                className="mt-0.5 truncate font-mono-tech text-[11px] text-zinc-400"
+                title={subtitle}
+              >
+                {subtitle}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="flex shrink-0 items-center gap-1.5">
+        <button
+          type="button"
+          disabled={backupDisabled}
+          onClick={onBackup}
+          className="flex items-center gap-1 whitespace-nowrap rounded-lg border border-white/12 bg-white/[0.05] px-2.5 py-1.5 text-xs text-zinc-200 transition hover:bg-white/12 disabled:opacity-40"
+          title={backupTitle}
+        >
+          <Save className="h-3.5 w-3.5 shrink-0" />
+          <span>{backupLabel}</span>
+        </button>
+
+        {hasSnapshot && onApply && (
+          <button
+            type="button"
+            disabled={applyDisabled}
+            onClick={onApply}
+            className="flex items-center gap-1 whitespace-nowrap rounded-lg border border-white/12 bg-white/[0.05] px-2.5 py-1.5 text-xs text-zinc-200 transition hover:bg-white/12 disabled:opacity-40"
+            title={applyTitle}
+          >
+            <Upload className="h-3.5 w-3.5 shrink-0" />
+            <span>{applyLabel}</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          disabled={defaultDisabled}
+          onClick={onSetDefault}
+          className="rounded-lg border border-white/12 bg-white/[0.05] p-1.5 text-zinc-300 transition hover:bg-white/12 hover:text-amber-300 disabled:opacity-40"
+          title="设为默认启动账号"
+        >
+          <Star className={`h-3.5 w-3.5 ${isDefault ? 'fill-current text-amber-300' : ''}`} />
+        </button>
+
+        <button
+          type="button"
+          onClick={onStartEdit}
+          className="rounded-lg border border-white/12 bg-white/[0.05] p-1.5 text-zinc-300 transition hover:bg-white/12 hover:text-white"
+          title="重命名"
+        >
+          <Edit3 className="h-3.5 w-3.5" />
+        </button>
+
+        {isConfirmDelete ? (
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={onConfirmDelete}
+              className="whitespace-nowrap rounded-lg border border-red-500/50 bg-red-500/25 px-2 py-1.5 text-[11px] font-medium text-red-200 hover:bg-red-500/40"
+            >
+              确定
+            </button>
+            <button
+              type="button"
+              onClick={onCancelDelete}
+              className="whitespace-nowrap rounded-lg border border-white/12 bg-white/8 px-2 py-1.5 text-[11px] text-zinc-300 hover:bg-white/15"
+            >
+              取消
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={onRequestDelete}
+            className="rounded-lg border border-white/12 bg-white/[0.05] p-1.5 text-zinc-400 transition hover:bg-red-500/20 hover:text-red-300"
+            title="删除槽位"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

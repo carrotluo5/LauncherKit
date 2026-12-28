@@ -14,6 +14,13 @@ import {
 } from '../src/utils/format.ts';
 import { createBridgeClient, RpcError } from '../src/bridge/client.ts';
 import type { WebView2BridgeTransport } from '../src/bridge/client.ts';
+import {
+  closeActionToPatch,
+  formatPlaytimeSummary,
+  postLaunchActionToPatch,
+  resolvePostLaunchAction,
+  trayVisibilityToPatch,
+} from '../src/utils/settingsLogic.ts';
 
 test('centerCrop matches centered cover scaling across aspect ratios', () => {
   for (const [w, h] of [[1920, 1080], [1080, 1920], [1152, 716], [468, 265]]) {
@@ -361,4 +368,27 @@ test('createBridgeClient uses dynamic preview adapter outside WebView2 and retri
   // Cached after first success.
   await client.rpc('app.ping');
   assert.equal(attempts, 2);
+});
+
+test('settingsLogic resolves mutual-exclusion and tray dependency patches cleanly', () => {
+  assert.equal(resolvePostLaunchAction(false, false), 'keep');
+  assert.equal(resolvePostLaunchAction(true, false), 'tray');
+  assert.equal(resolvePostLaunchAction(false, true), 'close');
+  assert.equal(resolvePostLaunchAction(true, true), 'close');
+
+  assert.deepEqual(postLaunchActionToPatch('keep'), { hideToTrayOnLaunch: false, closeAfterLaunch: false });
+  assert.deepEqual(postLaunchActionToPatch('tray'), { hideToTrayOnLaunch: true, closeAfterLaunch: false, showTrayIcon: true });
+  assert.deepEqual(postLaunchActionToPatch('close'), { hideToTrayOnLaunch: false, closeAfterLaunch: true });
+
+  assert.deepEqual(closeActionToPatch('exit'), { minimizeToTray: false });
+  assert.deepEqual(closeActionToPatch('tray'), { minimizeToTray: true, showTrayIcon: true });
+
+  assert.deepEqual(trayVisibilityToPatch(true), { showTrayIcon: true });
+  assert.deepEqual(trayVisibilityToPatch(false), { showTrayIcon: false, minimizeToTray: false, hideToTrayOnLaunch: false });
+});
+
+test('formatPlaytimeSummary formats weekly and total hours and sanitizes invalid values', () => {
+  assert.equal(formatPlaytimeSummary(3.34, 114.42), '周时长：3.3 小时  总时长：114.4 小时');
+  assert.equal(formatPlaytimeSummary(0, 0), '周时长：0.0 小时  总时长：0.0 小时');
+  assert.equal(formatPlaytimeSummary(-1, Number.NaN), '周时长：0.0 小时  总时长：0.0 小时');
 });

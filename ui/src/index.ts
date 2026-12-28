@@ -10,6 +10,55 @@ export { ToastStack } from './components/ToastStack';
 export type { ToastItem, ToastKind, ToastStackProps } from './components/ToastStack';
 
 export {
+  AccentSwatchGrid,
+  KitCheckbox,
+  LogsViewer,
+  SettingsActionRow,
+  SettingsGroup,
+  SettingsModalLayout,
+  SettingsSegmented,
+  SettingsToggle,
+} from './components/SettingsLayout';
+export type {
+  AccentSwatchOption,
+  KitCheckboxProps,
+  SettingsModalLayoutProps,
+  SettingsSegmentOption,
+  SettingsTabSpec,
+} from './components/SettingsLayout';
+
+export { AccountAddBar, AccountSlotRow } from './components/AccountPrimitives';
+export type { AccountSlotBadge } from './components/AccountPrimitives';
+
+export { PlaytimePill } from './components/PlaytimePill';
+export type { PlaytimePillProps } from './components/PlaytimePill';
+
+export { AppUpdatePanel } from './components/AppUpdatePanel';
+export type {
+  AppUpdatePanelProps,
+  AppUpdateSummary,
+  UpdateSourceOption,
+} from './components/AppUpdatePanel';
+
+export { SidebarBottomButton } from './components/SidebarBottomButton';
+export type { SidebarBottomButtonProps } from './components/SidebarBottomButton';
+
+export {
+  closeActionToPatch,
+  formatPlaytimeSummary,
+  postLaunchActionToPatch,
+  resolvePostLaunchAction,
+  trayVisibilityToPatch,
+} from './utils/settingsLogic';
+export type {
+  CloseActionPatch,
+  CloseWindowAction,
+  PostLaunchAction,
+  PostLaunchPatch,
+  TrayVisibilityPatch,
+} from './utils/settingsLogic';
+
+export {
   formatBytes,
   formatChannelName,
   formatDuration,
