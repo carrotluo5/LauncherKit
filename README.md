@@ -9,10 +9,12 @@ Shared, domain-agnostic foundation for dual-island WPF + WebView2 desktop launch
   - `LauncherKit.Core.WebView` — Ghost-window style policy and renderer suspension policy.
   - `LauncherKit.Core.Icons` — Website favicon probing, format detection, local icon import, and cleanup.
   - `LauncherKit.Core.Bilibili` — Safe cache path helpers and read-only, secret-redacting SQLite 3 `account.db` reader.
+  - `LauncherKit.Core.IO` — Atomic file/directory helpers (`AtomicFileOps`: reparse-point guard, path containment, SHA-256, bounded shared copy, atomic directory replacement with rollback preservation, safe directory enumeration).
+  - `LauncherKit.Core.Logging` — Ring-buffered rolling file logger (`RollingLogBuffer`: 5 MB `.bak` rotation, disk stack traces, multiline tailing).
   - `LauncherKit.Core.Updates` — Selectable GitHub mirrors, `latest.json` manifest + Releases API fallback, archive verification, atomic install/rollback, worker handshake, and optional legacy retirement.
-- **`src/LauncherKit.Host.Wpf/`** — Shared WPF/WebView2 dual-island host helpers (`DualIslandGeometry`, `DualIslandWindowHelper`, `WebViewGhostWindowGuard`, `TrayMenuWindow`).
-- **`ui/`** — Shared React 19 + TypeScript UI primitives (`frost`, `StageFrost`, `ModalShell`, `ToastStack`, `format`, `useLowResourceMode`, `createBridgeClient`, `styles/kit.css`) consumed directly from source via Vite aliases and TypeScript paths.
-- **`scripts/`** — Sync and guardrail scripts (`check-kit-sync.ps1`, `check-no-backdrop-filter.ps1`, `check-no-domain-leak.ps1`).
+- **`src/LauncherKit.Host.Wpf/`** — Shared WPF/WebView2 dual-island host helpers (`DualIslandGeometry`, `DualIslandWindowHelper`, `HostStartupGuard`, `WebViewGhostWindowGuard`, `TrayFlyoutHelper`, `TrayMenuWindow`).
+- **`ui/`** — Shared React 19 + TypeScript UI primitives (`frost`, `StageFrost`, `ModalShell`, `ToastStack`, `SettingsLayout`, `AccountPrimitives`, `PlaytimePill`, `AppUpdatePanel`, `UpdateAvailablePill`, `SidebarBottomButton`, `ManageToolsModalContent`, `NoticePanel`, `useVerticalDockDrag`, `islandGeometry`, `modalEscape`, `settingsLogic`, `updateCheck`, `format`, `useLowResourceMode`, `createBridgeClient`, `styles/kit.css`) and test runner (`ui/scripts/run-frontend-tests.mjs`), consumed directly from source via Vite aliases and TypeScript paths.
+- **`scripts/`** — Packaging, sync, and guardrail scripts (`package-windows-release.ps1`, `check-kit-sync.ps1`, `check-no-backdrop-filter.ps1`, `check-no-domain-leak.ps1`).
 
 ## Consumer Integration
 

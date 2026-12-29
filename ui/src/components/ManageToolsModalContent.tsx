@@ -640,7 +640,7 @@ export function ManageToolsModalContent({
   );
 }
 
-export function ToolThumb({
+function ToolThumb({
   iconUrl,
   name,
   size,

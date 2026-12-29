@@ -2,6 +2,14 @@
 
 All notable changes to `LauncherKit` are documented in this file.
 
+## [0.4.1] - 2026-12-29
+
+Audit polish release internalizing an unused UI helper export and updating the `README.md` module catalog.
+
+### Changed
+- **`ui/src/index.ts`** & **`ui/src/components/ManageToolsModalContent.tsx`**: internalized `ToolThumb` (used only within `ManageToolsModalContent`).
+- **`README.md`**: updated `## Layers` to document `LauncherKit.Core.IO`, `LauncherKit.Core.Logging`, `HostStartupGuard`, `TrayFlyoutHelper`, `package-windows-release.ps1`, `ui/scripts/run-frontend-tests.mjs`, and current `@launcher-kit/ui` primitives.
+
 ## [0.4.0] - 2026-12-29
 
 Parameterized Windows release packaging, shared WPF tray flyout Win32 positioning helper, and internal partial splits for update transport and website icon parsing (zero public API changes).

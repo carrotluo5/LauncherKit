@@ -57,7 +57,7 @@ export type {
   VerticalDockDragSession,
 } from './hooks/useVerticalDockDrag';
 
-export { ManageToolsModalContent, ToolThumb } from './components/ManageToolsModalContent';
+export { ManageToolsModalContent } from './components/ManageToolsModalContent';
 export type {
   ManagedToolItem,
   ManageToolsLocalIconResult,

@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup Condition="$([System.String]::Copy('$(MSBuildProjectName)').StartsWith('LauncherKit.'))">
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
     <Authors>LauncherKit</Authors>
   </PropertyGroup>
 </Project>
