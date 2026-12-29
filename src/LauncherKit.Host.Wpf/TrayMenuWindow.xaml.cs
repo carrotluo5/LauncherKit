@@ -2,13 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 
 namespace LauncherKit.Host.Wpf
@@ -29,75 +26,6 @@ namespace LauncherKit.Host.Wpf
     /// </summary>
     public partial class TrayMenuWindow : Window
     {
-        private const int GwlExStyle = -20;
-        private const int WsExToolWindow = 0x00000080;
-        private const uint MonitorDefaultToNearest = 2;
-        private const int MdtEffectiveDpi = 0;
-        private const uint SwpNoSize = 0x0001;
-        private const uint SwpNoActivate = 0x0010;
-        private const int EdgeMarginPx = 4;
-        private static readonly IntPtr HwndTopmost = new(-1);
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct NativePoint
-        {
-            public int X;
-            public int Y;
-        }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct NativeRect
-        {
-            public int Left;
-            public int Top;
-            public int Right;
-            public int Bottom;
-        }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct MonitorInfo
-        {
-            public int Size;
-            public NativeRect Monitor;
-            public NativeRect Work;
-            public uint Flags;
-        }
-
-        [DllImport("user32.dll")]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool GetCursorPos(out NativePoint lpPoint);
-
-        [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
-        private static extern IntPtr GetWindowLongPtrW(IntPtr hWnd, int nIndex);
-
-        [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
-        private static extern IntPtr SetWindowLongPtrW(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
-
-        [DllImport("user32.dll")]
-        private static extern IntPtr MonitorFromPoint(NativePoint pt, uint dwFlags);
-
-        [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool GetMonitorInfoW(IntPtr hMonitor, ref MonitorInfo lpmi);
-
-        [DllImport("shcore.dll")]
-        private static extern int GetDpiForMonitor(IntPtr hmonitor, int dpiType, out uint dpiX, out uint dpiY);
-
-        [DllImport("user32.dll", SetLastError = true)]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool SetWindowPos(
-            IntPtr hWnd,
-            IntPtr hWndInsertAfter,
-            int x,
-            int y,
-            int cx,
-            int cy,
-            uint uFlags);
-
-        [DllImport("user32.dll")]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool SetForegroundWindow(IntPtr hWnd);
-
         private readonly Action<string> _onItemSelected;
         private readonly Style _itemStyle;
         private readonly Style _dangerItemStyle;
@@ -201,56 +129,8 @@ namespace LauncherKit.Host.Wpf
             UpdateHeaderSeparatorVisibility();
         }
 
-        public void ShowNearCursor()
-        {
-            GetCursorPos(out var cursor);
-            var scale = GetScaleFactor(cursor);
-
-            RootCard.BeginAnimation(OpacityProperty, null);
-            CardTranslate.BeginAnimation(TranslateTransform.YProperty, null);
-            RootCard.Opacity = 0;
-            CardTranslate.Y = 6;
-
-            if (!IsVisible)
-            {
-                Left = -32000;
-                Top = -32000;
-                Show();
-            }
-
-            UpdateLayout();
-
-            var widthPx = Math.Max(1, (int)Math.Ceiling(ActualWidth * scale));
-            var heightPx = Math.Max(1, (int)Math.Ceiling(ActualHeight * scale));
-
-            var targetX = cursor.X - (widthPx / 2);
-            var targetY = cursor.Y - heightPx + 8;
-
-            if (TryGetMonitorWorkArea(cursor, out var work))
-            {
-                var minX = work.Left + EdgeMarginPx;
-                var maxX = Math.Max(minX, work.Right - widthPx - EdgeMarginPx);
-                var minY = work.Top + EdgeMarginPx;
-                var maxY = Math.Max(minY, work.Bottom - heightPx - EdgeMarginPx);
-
-                if (targetY < minY)
-                    targetY = cursor.Y - 8;
-
-                targetX = Math.Clamp(targetX, minX, maxX);
-                targetY = Math.Clamp(targetY, minY, maxY);
-            }
-
-            var hwnd = new WindowInteropHelper(this).EnsureHandle();
-            SetWindowPos(hwnd, HwndTopmost, targetX, targetY, 0, 0, SwpNoSize | SwpNoActivate);
-            SetForegroundWindow(hwnd);
-            Activate();
-
-            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-            var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(120)) { EasingFunction = ease };
-            var slide = new DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(120)) { EasingFunction = ease };
-            RootCard.BeginAnimation(OpacityProperty, fade);
-            CardTranslate.BeginAnimation(TranslateTransform.YProperty, slide);
-        }
+        public void ShowNearCursor() =>
+            TrayFlyoutHelper.ShowNearCursor(this, RootCard, CardTranslate);
 
         public void ShowNearCursor(
             IReadOnlyList<TrayMenuItemSpec> items,
@@ -321,14 +201,8 @@ namespace LauncherKit.Host.Wpf
             return trimmed.StartsWith("v", StringComparison.OrdinalIgnoreCase) ? trimmed : $"v{trimmed}";
         }
 
-        private void OnSourceInitialized(object sender, EventArgs e)
-        {
-            var hwnd = new WindowInteropHelper(this).Handle;
-            if (hwnd == IntPtr.Zero) return;
-
-            var style = GetWindowLongPtrW(hwnd, GwlExStyle).ToInt64();
-            SetWindowLongPtrW(hwnd, GwlExStyle, new IntPtr(style | WsExToolWindow));
-        }
+        private void OnSourceInitialized(object sender, EventArgs e) =>
+            TrayFlyoutHelper.ApplyToolWindowStyle(this);
 
         private void OnPreviewKeyDown(object sender, KeyEventArgs e)
         {
@@ -344,38 +218,6 @@ namespace LauncherKit.Host.Wpf
             if (_allowClose) return;
             e.Cancel = true;
             Hide();
-        }
-
-        private static bool TryGetMonitorWorkArea(NativePoint point, out NativeRect workArea)
-        {
-            workArea = default;
-            var monitor = MonitorFromPoint(point, MonitorDefaultToNearest);
-            if (monitor == IntPtr.Zero) return false;
-
-            var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
-            if (!GetMonitorInfoW(monitor, ref info)) return false;
-
-            workArea = info.Work;
-            return true;
-        }
-
-        private static double GetScaleFactor(NativePoint point)
-        {
-            try
-            {
-                var monitor = MonitorFromPoint(point, MonitorDefaultToNearest);
-                if (monitor != IntPtr.Zero &&
-                    GetDpiForMonitor(monitor, MdtEffectiveDpi, out var dpiX, out _) == 0 &&
-                    dpiX > 0)
-                {
-                    return dpiX / 96.0;
-                }
-            }
-            catch
-            {
-            }
-
-            return 1.0;
         }
     }
 }

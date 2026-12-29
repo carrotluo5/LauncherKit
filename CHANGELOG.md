@@ -2,6 +2,19 @@
 
 All notable changes to `LauncherKit` are documented in this file.
 
+## [0.4.0] - 2026-12-29
+
+Parameterized Windows release packaging, shared WPF tray flyout Win32 positioning helper, and internal partial splits for update transport and website icon parsing (zero public API changes).
+
+### Added
+- **`scripts/package-windows-release.ps1`**: parameterized Windows x64 release packager supporting staging, reparse-point checks, forbidden runtime exclusions, required files/native DLL checks, NuGet/runtime/extra third-party notices, `ReleaseManifest.json`, zip + SHA-256 checksum, Inno Setup compilation, and optional `latest.json` emission.
+- **`LauncherKit.Host.Wpf.TrayFlyoutHelper`**: shared Win32 `ApplyToolWindowStyle` (32/64-bit safe) and `ShowNearCursor` DPI-aware monitor clamping + 120 ms CubicOut entrance animation.
+- **`src/LauncherKit.Core/Updates/AppUpdateTransport.cs`** and **`src/LauncherKit.Core/Icons/WebsiteIconParser.cs`**: internal partial splits reducing file size and separating concerns cleanly.
+
+### Changed
+- **`LauncherKit.Host.Wpf.TrayMenuWindow`**: delegates Win32 tool-window style and cursor-clamped popup animation to `TrayFlyoutHelper`.
+- **`LauncherKit.Core.Updates.AppUpdateService`** and **`LauncherKit.Core.Icons.WebsiteIconService`**: internally split into partial files with identical public APIs.
+
 ## [0.3.0] - 2026-12-29
 
 Cross-app consolidation of host startup guard, rolling log buffer, atomic file IO, vertical dock drag, tool management UI, notice panel, modal escape helper, island geometry constants, base CSS, and Vite SSR test runner.
