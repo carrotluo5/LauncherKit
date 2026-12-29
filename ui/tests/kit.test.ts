@@ -22,6 +22,8 @@ import {
   trayVisibilityToPatch,
 } from '../src/utils/settingsLogic.ts';
 import { scheduleStartupUpdateCheck } from '../src/utils/updateCheck.ts';
+import { bindModalEscape } from '../src/utils/modalEscape.ts';
+import { clampStageDragGhost, DUAL_ISLAND_GEOMETRY } from '../src/utils/islandGeometry.ts';
 
 test('centerCrop matches centered cover scaling across aspect ratios', () => {
   for (const [w, h] of [[1920, 1080], [1080, 1920], [1152, 716], [468, 265]]) {
@@ -484,4 +486,43 @@ test('scheduleStartupUpdateCheck respects enabled, delay, errors, empty version,
   resolveInFlight({ available: true, latestVersion: '2.0.0' });
   await flush();
   assert.equal(available.length, 1);
+});
+
+test('bindModalEscape closes on Escape unless composing, prevented, or detached', () => {
+  const target = new EventTarget();
+  let closed = 0;
+  const detach = bindModalEscape(target as unknown as Window, () => { closed++; });
+
+  const key = (init: { key: string; isComposing?: boolean; defaultPrevented?: boolean }) => {
+    const event = Object.assign(new Event('keydown', { cancelable: true }), {
+      key: init.key,
+      isComposing: Boolean(init.isComposing),
+    });
+    if (init.defaultPrevented) event.preventDefault();
+    target.dispatchEvent(event);
+    return event;
+  };
+
+  assert.equal(key({ key: 'Enter' }).defaultPrevented, false);
+  assert.equal(key({ key: 'Escape', isComposing: true }).defaultPrevented, false);
+  key({ key: 'Escape', defaultPrevented: true });
+  assert.equal(closed, 0);
+
+  const closing = key({ key: 'Escape' });
+  assert.equal(closing.defaultPrevented, true);
+  assert.equal(closed, 1);
+
+  detach();
+  assert.equal(key({ key: 'Escape' }).defaultPrevented, false);
+  assert.equal(closed, 1);
+});
+
+test('clampStageDragGhost matches native and preview island bounds', () => {
+  assert.equal(DUAL_ISLAND_GEOMETRY.stageIsland.x, 116);
+  assert.deepEqual(clampStageDragGhost(0, 0, { nativeHost: true }), { x: 146, y: 42 });
+  assert.deepEqual(clampStageDragGhost(2000, 2000, { nativeHost: true }), { x: 1238, y: 698 });
+  assert.deepEqual(clampStageDragGhost(2000, 2000, { nativeHost: true, removing: true }), { x: 1238, y: 674 });
+  assert.deepEqual(clampStageDragGhost(0, 0, { nativeHost: false }), { x: 158, y: 54 });
+  assert.deepEqual(clampStageDragGhost(2000, 2000, { nativeHost: false }), { x: 1250, y: 710 });
+  assert.deepEqual(clampStageDragGhost(2000, 2000, { nativeHost: false, removing: true }), { x: 1250, y: 686 });
 });

@@ -2,6 +2,20 @@
 
 All notable changes to `LauncherKit` are documented in this file.
 
+## [0.3.0] - 2026-12-29
+
+Cross-app consolidation of host startup guard, rolling log buffer, atomic file IO, vertical dock drag, tool management UI, notice panel, modal escape helper, island geometry constants, base CSS, and Vite SSR test runner.
+
+### Added
+- **`LauncherKit.Core.IO.AtomicFileOps`**: `IsReparsePoint`, `IsPathWithinRoot`, `ComputeSha256`, `CopyFileShared` (optional `maxBytes`, optional `writeThrough`), `ReplaceDirectoryAtomic` (preserves rollback directory when rollback fails), `TryDeleteDirectory`, and `EnumerateSafeFiles`.
+- **`LauncherKit.Core.Logging.RollingLogBuffer`**: ring-buffered 1000-entry logger with `.bak` 5 MB rotation, disk stack traces, multiline tailing, `Log`/`LogWarn`/`LogError`/`GetAll`/`GetRecent`/`Clear`, and `Logged` event.
+- **`LauncherKit.Host.Wpf.HostStartupGuard`**: OS version check, global exception handlers, UAC elevation/relaunch, argument quoting with backslash escaping, single-instance mutex acquisition/release, and startup dialogs.
+- **`ui/src/utils/modalEscape.ts`**, **`ui/src/utils/islandGeometry.ts`**, **`ui/src/hooks/useVerticalDockDrag.ts`**, **`ui/src/components/ManageToolsModalContent.tsx`**, **`ui/src/components/NoticePanel.tsx`**, and **`ui/scripts/run-frontend-tests.mjs`**.
+
+### Changed
+- **`BilibiliCacheSafety`**: removed moved file/path helpers now exclusively owned by `LauncherKit.Core.IO.AtomicFileOps` (breaking change for callers using the removed methods on `BilibiliCacheSafety`).
+- **`ui/src/styles/kit.css`**: absorbed shared `@layer base` reset, `.hg-dialog` (with `--dialog-bg` / `--dialog-border` variables), and `.hg-text-shadow`.
+
 ## [0.2.1] - 2026-12-28
 
 Additive startup auto-update check helpers, concise update panel defaults, and account row subtitle tooltip support.

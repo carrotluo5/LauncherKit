@@ -46,6 +46,32 @@ export type { UpdateAvailablePillProps } from './components/UpdateAvailablePill'
 export { scheduleStartupUpdateCheck } from './utils/updateCheck';
 export type { StartupUpdateCheckOptions } from './utils/updateCheck';
 
+export { bindModalEscape } from './utils/modalEscape';
+
+export { clampStageDragGhost, DUAL_ISLAND_GEOMETRY } from './utils/islandGeometry';
+export type { ClampStageDragGhostOptions } from './utils/islandGeometry';
+
+export { useVerticalDockDrag } from './hooks/useVerticalDockDrag';
+export type {
+  UseVerticalDockDragOptions,
+  VerticalDockDragSession,
+} from './hooks/useVerticalDockDrag';
+
+export { ManageToolsModalContent, ToolThumb } from './components/ManageToolsModalContent';
+export type {
+  ManagedToolItem,
+  ManageToolsLocalIconResult,
+  ManageToolsModalContentProps,
+  ManageToolsProbeResult,
+} from './components/ManageToolsModalContent';
+
+export { NoticePanel } from './components/NoticePanel';
+export type {
+  NoticeBannerItem,
+  NoticeListItem,
+  NoticePanelProps,
+} from './components/NoticePanel';
+
 export { SidebarBottomButton } from './components/SidebarBottomButton';
 export type { SidebarBottomButtonProps } from './components/SidebarBottomButton';
 

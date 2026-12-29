@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using LauncherKit.Core.IO;
 
 namespace LauncherKit.Core.Bilibili
 {
@@ -51,7 +52,7 @@ namespace LauncherKit.Core.Bilibili
             rootPage = 0;
             hasWalPendingData = false;
 
-            if (string.IsNullOrWhiteSpace(dbPath) || !File.Exists(dbPath) || BilibiliCacheSafety.IsReparsePoint(dbPath))
+            if (string.IsNullOrWhiteSpace(dbPath) || !File.Exists(dbPath) || AtomicFileOps.IsReparsePoint(dbPath))
                 return false;
 
             try

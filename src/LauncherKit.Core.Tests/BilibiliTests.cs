@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using LauncherKit.Core.Bilibili;
+using LauncherKit.Core.IO;
 using Xunit;
 
 namespace LauncherKit.Core.Tests
@@ -49,9 +50,9 @@ namespace LauncherKit.Core.Tests
 
             var sub = Path.Combine(_tempRoot, "sub", "file.txt");
             var outside = Path.Combine(_tempRoot, "..", "other", "file.txt");
-            Assert.True(BilibiliCacheSafety.IsPathWithinRoot(_tempRoot, sub));
-            Assert.False(BilibiliCacheSafety.IsPathWithinRoot(_tempRoot, outside));
-            Assert.False(BilibiliCacheSafety.IsReparsePoint(_tempRoot));
+            Assert.True(AtomicFileOps.IsPathWithinRoot(_tempRoot, sub));
+            Assert.False(AtomicFileOps.IsPathWithinRoot(_tempRoot, outside));
+            Assert.False(AtomicFileOps.IsReparsePoint(_tempRoot));
 
             var ini = Path.Combine(_tempRoot, "Config.ini");
             File.WriteAllText(ini, "[AGREEMENT]\nlastuid=12345\n[OTHER]\nflag=true\n", Encoding.UTF8);
@@ -140,10 +141,10 @@ namespace LauncherKit.Core.Tests
             File.WriteAllText(srcFile, "hello");
             File.WriteAllText(Path.Combine(destDir, "old.txt"), "old");
 
-            BilibiliCacheSafety.CopyFileShared(srcFile, copiedFile, writeThrough: true);
-            Assert.Equal(BilibiliCacheSafety.ComputeSha256(srcFile), BilibiliCacheSafety.ComputeSha256(copiedFile));
+            AtomicFileOps.CopyFileShared(srcFile, copiedFile, writeThrough: true);
+            Assert.Equal(AtomicFileOps.ComputeSha256(srcFile), AtomicFileOps.ComputeSha256(copiedFile));
 
-            BilibiliCacheSafety.ReplaceDirectoryAtomic(stageDir, destDir);
+            AtomicFileOps.ReplaceDirectoryAtomic(stageDir, destDir);
             Assert.True(File.Exists(Path.Combine(destDir, "a.bin")));
             Assert.False(File.Exists(Path.Combine(destDir, "old.txt")));
             Assert.False(Directory.Exists(stageDir));
