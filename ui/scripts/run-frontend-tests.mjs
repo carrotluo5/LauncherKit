@@ -1,9 +1,11 @@
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { build } from 'vite';
 
-export async function runFrontendTests({ tempPrefix = '.kit-tests-', extraExternal = [] } = {}) {
+export async function runFrontendTests({ build, tempPrefix = '.kit-tests-', extraExternal = [] } = {}) {
+  if (typeof build !== 'function') {
+    throw new Error('runFrontendTests requires Vite build function passed from the caller package.');
+  }
   const tests = readdirSync('tests').filter((name) => name.endsWith('.test.ts'));
   if (!tests.length) throw new Error('No frontend tests found');
   const outDir = mkdtempSync(resolve('node_modules', tempPrefix));
