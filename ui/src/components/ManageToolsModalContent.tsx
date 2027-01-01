@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Check,
+  Globe,
   ImagePlus,
   Loader2,
   Plus,
@@ -233,10 +234,12 @@ export function ManageToolsModalContent({
       })
     : null;
 
+  const canSubmit = !submitting && Boolean(urlInput.trim());
+
   return (
     <>
       <div className="flex min-h-[430px] gap-4">
-        <section className="flex w-[92px] shrink-0 flex-col items-center gap-2.5">
+        <section className="flex w-[96px] shrink-0 flex-col items-center gap-2.5">
           <div className="flex w-full items-center justify-between px-1.5">
             <span
               className="font-mono-tech rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-bold text-zinc-200"
@@ -259,7 +262,7 @@ export function ManageToolsModalContent({
           <div
             ref={leftDockRef}
             data-testid="tools-left-dock"
-            className={`relative flex w-full flex-1 flex-col items-center gap-2.5 overflow-y-auto rounded-[16px] p-2.5 transition ${
+            className={`relative flex w-full flex-1 flex-col items-center gap-2 overflow-y-auto rounded-[16px] p-2 transition ${
               overLeftDock && isDraggingActive
                 ? 'bg-white/[0.11] ring-2 ring-[var(--accent)]'
                 : 'bg-white/[0.05]'
@@ -267,7 +270,7 @@ export function ManageToolsModalContent({
           >
             {activeTools.length === 0 ? (
               <div className="flex flex-1 items-center justify-center rounded-[12px] border border-dashed border-white/15 p-1.5">
-                <Plus className="h-5 w-5 text-zinc-500" />
+                <Plus className="h-5 w-5 text-zinc-400" />
               </div>
             ) : (
               <>
@@ -283,7 +286,7 @@ export function ManageToolsModalContent({
                       data-testid={`tool-dock-item-${tool.id}`}
                       onPointerDown={(e) => startPointerDrag(e, 'left', tool)}
                       title={`${tool.name}（上下拖拽排序，拖出移除）`}
-                      className={`group relative flex h-[52px] w-[52px] shrink-0 cursor-grab select-none touch-none items-center justify-center rounded-[13px] bg-white/[0.09] transition hover:bg-white/[0.16] active:cursor-grabbing ${
+                      className={`group relative flex w-full shrink-0 cursor-grab select-none touch-none flex-col items-center gap-1 rounded-[12px] bg-white/[0.08] px-1.5 py-2 transition hover:bg-white/[0.15] active:cursor-grabbing ${
                         isDraggingThis ? 'scale-90 opacity-35' : ''
                       }`}
                     >
@@ -296,7 +299,7 @@ export function ManageToolsModalContent({
 
                       <ToolThumb iconUrl={tool.iconUrl} name={tool.name} size="dock" />
 
-                      <span className="pointer-events-none absolute -bottom-1 right-0 max-w-[48px] truncate rounded-full bg-[#24252c] px-1.5 py-px text-[9px] font-semibold leading-tight text-zinc-200 shadow">
+                      <span className="max-w-full truncate text-[11px] font-medium leading-tight text-zinc-300">
                         {tool.name}
                       </span>
 
@@ -318,7 +321,7 @@ export function ManageToolsModalContent({
 
                 {isDraggingActive && overLeftDock && insertSlot === activeTools.length && (
                   <div
-                    className="h-[3px] w-[52px] shrink-0 rounded-full shadow"
+                    className="h-[3px] w-full shrink-0 rounded-full shadow"
                     style={{ backgroundColor: 'var(--accent)' }}
                   />
                 )}
@@ -383,6 +386,7 @@ export function ManageToolsModalContent({
                     iconUrl={previewIconUrl}
                     name={nameInput.trim() || extractHostname(urlInput.trim()) || '工具'}
                     size="preview"
+                    isPlaceholder={!previewIconUrl && !urlInput.trim() && !nameInput.trim()}
                   />
                   {probing && (
                     <div className="absolute inset-0 flex items-center justify-center bg-black/55">
@@ -416,7 +420,7 @@ export function ManageToolsModalContent({
                       }
                     }}
                     placeholder={urlPlaceholder}
-                    className="h-9 min-w-0 flex-1 rounded-[8px] border border-white/10 bg-black/25 px-3 text-xs text-white placeholder:text-zinc-500 focus:border-[var(--accent)] focus:outline-none"
+                    className="h-9 min-w-0 flex-1 rounded-[8px] border border-white/10 bg-black/25 px-3 text-xs text-white placeholder:text-zinc-400 focus:border-[var(--accent)] focus:outline-none"
                   />
                   <button
                     type="button"
@@ -441,7 +445,7 @@ export function ManageToolsModalContent({
                     value={nameInput}
                     onChange={(e) => setNameInput(e.target.value)}
                     placeholder="名称（留空自动识别）"
-                    className="h-9 min-w-0 flex-1 rounded-[8px] border border-white/10 bg-black/25 px-3 text-xs text-white placeholder:text-zinc-500 focus:border-[var(--accent)] focus:outline-none"
+                    className="h-9 min-w-0 flex-1 rounded-[8px] border border-white/10 bg-black/25 px-3 text-xs text-white placeholder:text-zinc-400 focus:border-[var(--accent)] focus:outline-none"
                   />
                   {nativeHost && (
                     <button
@@ -456,12 +460,20 @@ export function ManageToolsModalContent({
                   <button
                     type="submit"
                     data-testid="add-custom-tool-btn"
-                    disabled={submitting || !urlInput.trim()}
-                    className="flex h-9 shrink-0 items-center gap-1 rounded-[8px] px-3.5 text-xs font-semibold transition hover:brightness-110 disabled:opacity-45"
-                    style={{
-                      backgroundColor: 'var(--accent)',
-                      color: 'var(--accent-fg)',
-                    }}
+                    disabled={!canSubmit}
+                    className={`flex h-9 shrink-0 items-center gap-1 rounded-[8px] px-3.5 text-xs font-semibold transition ${
+                      canSubmit
+                        ? 'hover:brightness-110'
+                        : 'cursor-not-allowed bg-white/10 text-zinc-400'
+                    }`}
+                    style={
+                      canSubmit
+                        ? {
+                            backgroundColor: 'var(--accent)',
+                            color: 'var(--accent-fg)',
+                          }
+                        : undefined
+                    }
                   >
                     {submitting ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -517,7 +529,7 @@ export function ManageToolsModalContent({
                       <ToolThumb iconUrl={tool.iconUrl} name={tool.name} size="card" />
 
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[13px] font-semibold text-white">
+                        <div className="truncate text-[13px] font-medium text-white">
                           {tool.name}
                         </div>
                         <div className="font-mono-tech mt-0.5 truncate text-[11px] text-zinc-400">
@@ -530,7 +542,7 @@ export function ManageToolsModalContent({
                           type="button"
                           data-no-drag="true"
                           onClick={() => void onRemoveTool(tool)}
-                          className="flex shrink-0 items-center gap-1 rounded-[8px] bg-emerald-500/20 px-2.5 py-1.5 text-xs font-medium text-emerald-300 transition hover:bg-red-500/20 hover:text-red-300"
+                          className="flex shrink-0 items-center gap-1 rounded-[8px] bg-white/[0.06] px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-red-500/20 hover:text-red-300"
                           title="点击从工具栏移除"
                         >
                           <Check className="h-3.5 w-3.5" />
@@ -579,7 +591,7 @@ export function ManageToolsModalContent({
                     <ToolThumb iconUrl={tool.iconUrl} name={tool.name} size="card" />
 
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[13px] font-semibold text-white">
+                      <div className="truncate text-[13px] font-medium text-white">
                         {tool.name}
                       </div>
                       <div className="font-mono-tech mt-0.5 truncate text-[11px] text-zinc-400">
@@ -629,7 +641,7 @@ export function ManageToolsModalContent({
           >
             <ToolThumb iconUrl={drag.item.iconUrl} name={drag.item.name} size="dock" />
             {isRemovingFromLeft && (
-              <div className="absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-red-500 px-2 py-0.5 text-center text-[10px] font-semibold text-white shadow">
+              <div className="absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-red-500 px-2 py-0.5 text-center text-[11px] font-semibold text-white shadow">
                 松开移除
               </div>
             )}
@@ -644,10 +656,12 @@ function ToolThumb({
   iconUrl,
   name,
   size,
+  isPlaceholder,
 }: {
   iconUrl: string;
   name: string;
   size: 'card' | 'dock' | 'preview';
+  isPlaceholder?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
 
@@ -673,9 +687,19 @@ function ToolThumb({
     );
   }
 
+  if (isPlaceholder) {
+    return (
+      <div
+        className={`${boxClass} flex shrink-0 select-none items-center justify-center rounded-[10px] bg-white/[0.08] text-zinc-400`}
+      >
+        <Globe className="h-5 w-5" />
+      </div>
+    );
+  }
+
   return (
     <div
-      className={`${boxClass} flex shrink-0 select-none items-center justify-center rounded-[10px] bg-gradient-to-br from-sky-400/80 to-teal-400/80 text-sm font-bold text-slate-950`}
+      className={`${boxClass} flex shrink-0 select-none items-center justify-center rounded-[10px] bg-white/12 text-sm font-medium text-zinc-100`}
     >
       {(name.trim()[0] || '?').toUpperCase()}
     </div>

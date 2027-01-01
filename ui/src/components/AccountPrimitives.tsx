@@ -3,7 +3,7 @@ import { KitCheckbox } from './SettingsLayout';
 
 export interface AccountSlotBadge {
   label: string;
-  tone?: 'accent' | 'success' | 'info' | 'neutral';
+  tone?: 'accent' | 'success' | 'info' | 'neutral' | 'plain';
 }
 
 export function AccountAddBar({
@@ -21,6 +21,8 @@ export function AccountAddBar({
   buttonLabel?: string;
   disabled?: boolean;
 }) {
+  const canSubmit = !disabled && Boolean(value.trim());
+
   return (
     <div className="flex items-center gap-2.5">
       <input
@@ -28,20 +30,28 @@ export function AccountAddBar({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && !disabled && value.trim()) onSubmit();
+          if (e.key === 'Enter' && canSubmit) onSubmit();
         }}
         placeholder={placeholder}
-        className="min-w-0 flex-1 rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-white/40"
+        className="min-w-0 flex-1 rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-400 outline-none transition focus:border-white/40"
       />
       <button
         type="button"
-        disabled={disabled || !value.trim()}
+        disabled={!canSubmit}
         onClick={onSubmit}
-        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
-        style={{
-          backgroundColor: 'var(--accent)',
-          color: 'var(--accent-fg)',
-        }}
+        className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
+          canSubmit
+            ? 'hover:brightness-110'
+            : 'cursor-not-allowed bg-white/10 text-zinc-400'
+        }`}
+        style={
+          canSubmit
+            ? {
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-fg)',
+              }
+            : undefined
+        }
       >
         <Plus className="h-4 w-4" />
         <span>{buttonLabel}</span>
@@ -53,7 +63,7 @@ export function AccountAddBar({
 const SLOT_BADGE_CLASS = {
   success: 'bg-emerald-500/15 text-emerald-300',
   info: 'bg-sky-500/15 text-sky-200',
-  neutral: 'bg-zinc-700/50 text-zinc-400',
+  neutral: 'bg-zinc-700/50 text-zinc-300',
 } as const;
 
 export function AccountSlotRow({
@@ -163,23 +173,32 @@ export function AccountSlotRow({
               <span className="truncate text-sm font-medium text-white" title={remark}>
                 {remark}
               </span>
-              {badges.map((badge, idx) => (
-                <span
-                  key={`${badge.label}-${idx}`}
-                  className={`shrink-0 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] leading-none ${
-                    badge.tone === 'accent'
-                      ? 'font-semibold'
-                      : SLOT_BADGE_CLASS[badge.tone ?? 'neutral']
-                  }`}
-                  style={
-                    badge.tone === 'accent'
-                      ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }
-                      : undefined
-                  }
-                >
-                  {badge.label}
-                </span>
-              ))}
+              {badges.map((badge, idx) =>
+                badge.tone === 'plain' ? (
+                  <span
+                    key={`${badge.label}-${idx}`}
+                    className="shrink-0 whitespace-nowrap text-[11px] font-normal leading-none text-zinc-400"
+                  >
+                    {badge.label}
+                  </span>
+                ) : (
+                  <span
+                    key={`${badge.label}-${idx}`}
+                    className={`shrink-0 whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] leading-none ${
+                      badge.tone === 'accent'
+                        ? 'font-semibold'
+                        : SLOT_BADGE_CLASS[badge.tone ?? 'neutral']
+                    }`}
+                    style={
+                      badge.tone === 'accent'
+                        ? { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }
+                        : undefined
+                    }
+                  >
+                    {badge.label}
+                  </span>
+                ),
+              )}
             </div>
             {subtitle && (
               <div

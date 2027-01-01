@@ -109,6 +109,8 @@ export function NoticePanel({
     return notices.filter((n) => n.category === activeCategory);
   }, [notices, activeCategory]);
 
+  const hasAnyUrl = filteredNotices.some((item) => Boolean(item.url));
+
   if (banners.length === 0 && notices.length === 0) {
     return null;
   }
@@ -269,9 +271,12 @@ export function NoticePanel({
                     {item.date}
                   </span>
                 )}
-                {item.url && (
-                  <ExternalLink className="h-3 w-3 shrink-0 text-zinc-400 opacity-0 transition group-hover:opacity-100" />
-                )}
+                {hasAnyUrl &&
+                  (item.url ? (
+                    <ExternalLink className="h-3 w-3 shrink-0 text-zinc-400 opacity-0 transition group-hover:opacity-100" />
+                  ) : (
+                    <span aria-hidden="true" className="h-3 w-3 shrink-0" />
+                  ))}
               </button>
             ))
           )}

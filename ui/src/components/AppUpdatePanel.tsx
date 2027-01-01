@@ -19,7 +19,7 @@ export interface AppUpdateSummary {
 
 export interface AppUpdatePanelProps {
   native: boolean;
-  modeBadge: string;
+  modeBadge?: string;
   sourceLabel?: string;
   sources?: ReadonlyArray<UpdateSourceOption>;
   selectedSourceId?: string;
@@ -121,9 +121,11 @@ export function AppUpdatePanel({
     <section className="w-full rounded-xl border border-white/10 bg-white/[0.03] p-4 text-left">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-white">启动器更新</h3>
-        <span className="rounded-md bg-white/8 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
-          {modeBadge}
-        </span>
+        {modeBadge && (
+          <span className="rounded-md bg-white/8 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
+            {modeBadge}
+          </span>
+        )}
       </div>
 
       {sources.length > 0 && (
@@ -157,7 +159,7 @@ export function AppUpdatePanel({
       )}
 
       {routeChainText && (
-        <div className="mt-2 break-words font-mono-tech text-[10px] leading-relaxed text-zinc-500">
+        <div className="mt-2 break-words font-mono-tech text-[11px] leading-relaxed text-zinc-400">
           {routeChainText}
         </div>
       )}

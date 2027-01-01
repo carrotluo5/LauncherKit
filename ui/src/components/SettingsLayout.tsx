@@ -136,7 +136,7 @@ export function SettingsGroup({
       {(title || description) && (
         <div className="flex flex-col gap-0.5 px-1">
           {title && <h3 className="text-xs font-semibold text-zinc-300">{title}</h3>}
-          {description && <p className="text-[11px] leading-4 text-zinc-500">{description}</p>}
+          {description && <p className="text-[11px] leading-4 text-zinc-400">{description}</p>}
         </div>
       )}
       <div className="divide-y divide-white/8 overflow-hidden rounded-xl border border-white/10 bg-white/[0.025]">
@@ -173,7 +173,7 @@ export function SettingsToggle({
 }) {
   return (
     <div
-      className={`flex min-h-[46px] items-center justify-between gap-4 px-3.5 py-2.5 transition-colors hover:bg-white/[0.04] focus-within:bg-white/[0.04] ${
+      className={`flex min-h-[42px] items-center justify-between gap-4 px-3.5 py-2 transition-colors hover:bg-white/[0.04] focus-within:bg-white/[0.04] ${
         disabled ? 'opacity-55' : ''
       }`}
     >
@@ -243,7 +243,7 @@ export function SettingsSegmented<T extends string>({
 
   return (
     <div
-      className={`flex min-h-[50px] flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-white/[0.04] ${
+      className={`flex min-h-[44px] flex-wrap items-center justify-between gap-3 px-3.5 py-2 transition-colors hover:bg-white/[0.04] ${
         disabled ? 'opacity-55' : ''
       }`}
     >
@@ -310,7 +310,7 @@ export function SettingsActionRow({
   actions: ReactNode;
 }) {
   return (
-    <div className="flex min-h-[46px] items-center justify-between gap-4 px-3.5 py-2.5 transition-colors hover:bg-white/[0.04]">
+    <div className="flex min-h-[42px] items-center justify-between gap-4 px-3.5 py-2 transition-colors hover:bg-white/[0.04]">
       <div className="min-w-0 flex-1">
         <div className="text-[13px] font-medium leading-5 text-zinc-100">{title}</div>
         {description && (
