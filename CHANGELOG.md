@@ -2,6 +2,18 @@
 
 All notable changes to `LauncherKit` are documented in this file.
 
+## [0.4.2] - 2027-01-01
+
+Shared UI visual polish, border simplification, focus-visible accessibility rings, additive `AppUpdatePanel` source-control slot, and domain-agnostic `DESIGN.md` reference.
+
+### Added
+- **`DESIGN.md`**: domain-agnostic dual-island UI design system tokens, typography floor (`11px`), contrast rules, and WebView2 guardrails for downstream launchers.
+- **`ui/src/components/AppUpdatePanel.tsx`**: optional `extraSourceControl` slot (`ReactNode`) for collapsible mirror selectors; `modeBadge` is now optional.
+- **`ui/src/components/AccountPrimitives.tsx`**: additive `'plain'` tone on `AccountSlotBadge` for non-pill status metadata.
+
+### Changed
+- **`ui/src/components/AccountPrimitives.tsx`**, **`ui/src/components/AppUpdatePanel.tsx`**, **`ui/src/components/ManageToolsModalContent.tsx`**, **`ui/src/components/ModalShell.tsx`**, **`ui/src/components/NoticePanel.tsx`**, and **`ui/src/components/SettingsLayout.tsx`**: simplified nested borders/chrome, improved dark-surface contrast and disabled CTA states, aligned `NoticePanel` external-link columns, bumped `SettingsModalLayout` body height to `min(532px, calc(85vh - 92px))` with compact rows, added `Globe` placeholder and centered labels in `ManageToolsModalContent`, and added `focus-visible` accent rings across interactive controls.
+
 ## [0.4.1] - 2026-12-29
 
 Audit polish release internalizing an unused UI helper export and updating the `README.md` module catalog.
