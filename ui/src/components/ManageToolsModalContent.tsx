@@ -252,7 +252,7 @@ export function ManageToolsModalContent({
               data-testid="tools-reset-btn"
               onClick={() => void onReset()}
               disabled={!canReset}
-              className="flex h-6 w-6 items-center justify-center rounded-[7px] bg-white/[0.08] text-zinc-300 transition hover:bg-white/16 hover:text-white disabled:opacity-30"
+              className="flex h-6 w-6 items-center justify-center rounded-[7px] bg-white/[0.08] text-zinc-300 transition hover:bg-white/16 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:opacity-30"
               title="恢复默认工具与顺位"
             >
               <RotateCcw className="h-3 w-3" />
@@ -357,15 +357,9 @@ export function ManageToolsModalContent({
             className="flex flex-col gap-2.5 rounded-[12px] bg-white/[0.045] p-3.5"
           >
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span
-                  className="h-3 w-1 rounded-full"
-                  style={{ backgroundColor: 'var(--accent)' }}
-                />
-                <h3 className="text-xs font-bold tracking-wider text-zinc-200">
-                  添加自定义网站工具
-                </h3>
-              </div>
+              <h3 className="text-xs font-semibold text-zinc-300">
+                添加自定义网站工具
+              </h3>
               {scopeLabel && (
                 <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[11px] text-zinc-300">
                   {scopeLabel}
@@ -427,7 +421,7 @@ export function ManageToolsModalContent({
                     data-testid="probe-tool-icon-btn"
                     onClick={() => void runProbe(urlInput, true)}
                     disabled={probing || !urlInput.trim()}
-                    className="flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] bg-white/[0.09] px-3 text-xs font-medium text-zinc-100 transition hover:bg-white/16 disabled:opacity-45"
+                    className="flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] bg-white/[0.09] px-3 text-xs font-medium text-zinc-100 transition hover:bg-white/16 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:opacity-45"
                   >
                     {probing ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -461,7 +455,7 @@ export function ManageToolsModalContent({
                     type="submit"
                     data-testid="add-custom-tool-btn"
                     disabled={!canSubmit}
-                    className={`flex h-9 shrink-0 items-center gap-1 rounded-[8px] px-3.5 text-xs font-semibold transition ${
+                    className={`flex h-9 shrink-0 items-center gap-1 rounded-[8px] px-3.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                       canSubmit
                         ? 'hover:brightness-110'
                         : 'cursor-not-allowed bg-white/10 text-zinc-400'
@@ -495,15 +489,9 @@ export function ManageToolsModalContent({
 
           {builtInTools.length > 0 && (
             <div className="flex flex-col gap-2.5">
-              <div className="flex items-center gap-2">
-                <span
-                  className="h-3 w-1 rounded-full"
-                  style={{ backgroundColor: 'var(--accent)' }}
-                />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-300">
-                  内置推荐网站
-                </h3>
-              </div>
+              <h3 className="text-xs font-semibold text-zinc-300">
+                内置推荐网站
+              </h3>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {builtInTools.map((tool) => {
                   const enabled = tool.isEnabled;
@@ -542,7 +530,7 @@ export function ManageToolsModalContent({
                           type="button"
                           data-no-drag="true"
                           onClick={() => void onRemoveTool(tool)}
-                          className="flex shrink-0 items-center gap-1 rounded-[8px] bg-white/[0.06] px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-red-500/20 hover:text-red-300"
+                          className="flex shrink-0 items-center gap-1 rounded-[8px] bg-white/[0.06] px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-red-500/20 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                           title="点击从工具栏移除"
                         >
                           <Check className="h-3.5 w-3.5" />
@@ -553,7 +541,7 @@ export function ManageToolsModalContent({
                           type="button"
                           data-no-drag="true"
                           onClick={() => void onAddBuiltIn(tool.id)}
-                          className="flex shrink-0 items-center gap-1 rounded-[8px] px-3 py-1.5 text-xs font-semibold transition hover:brightness-110"
+                          className="flex shrink-0 items-center gap-1 rounded-[8px] px-3 py-1.5 text-xs font-semibold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                           style={{
                             backgroundColor: 'var(--accent)',
                             color: 'var(--accent-fg)',
@@ -572,15 +560,9 @@ export function ManageToolsModalContent({
 
           {customTools.length > 0 && (
             <div className="flex flex-col gap-2.5">
-              <div className="flex items-center gap-2">
-                <span
-                  className="h-3 w-1 rounded-full"
-                  style={{ backgroundColor: 'var(--accent)' }}
-                />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-300">
-                  已添加的自定义工具
-                </h3>
-              </div>
+              <h3 className="text-xs font-semibold text-zinc-300">
+                已添加的自定义工具
+              </h3>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {customTools.map((tool) => (
                   <div
@@ -605,7 +587,7 @@ export function ManageToolsModalContent({
                         onClick={() => void handleRefreshCustomIcon(tool.id)}
                         disabled={refreshingId === tool.id}
                         title="重新识别网站图标"
-                        className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-white/[0.08] text-zinc-300 transition hover:bg-white/16 hover:text-white disabled:opacity-45"
+                        className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-white/[0.08] text-zinc-300 transition hover:bg-white/16 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:opacity-45"
                       >
                         <RefreshCw
                           className={`h-3.5 w-3.5 ${refreshingId === tool.id ? 'animate-spin' : ''}`}
@@ -615,7 +597,7 @@ export function ManageToolsModalContent({
                         type="button"
                         onClick={() => void onRemoveTool(tool)}
                         title="删除此自定义工具"
-                        className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-white/[0.08] text-zinc-300 transition hover:bg-red-500/20 hover:text-red-300"
+                        className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-white/[0.08] text-zinc-300 transition hover:bg-red-500/20 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

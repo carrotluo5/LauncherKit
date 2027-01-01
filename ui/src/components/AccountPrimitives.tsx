@@ -39,7 +39,7 @@ export function AccountAddBar({
         type="button"
         disabled={!canSubmit}
         onClick={onSubmit}
-        className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
+        className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
           canSubmit
             ? 'hover:brightness-110'
             : 'cursor-not-allowed bg-white/10 text-zinc-400'
@@ -130,7 +130,7 @@ export function AccountSlotRow({
   onCancelDelete: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 transition-colors hover:bg-white/[0.045]">
+    <div className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-white/[0.04]">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <KitCheckbox
           checked={enabled}
@@ -217,7 +217,7 @@ export function AccountSlotRow({
           type="button"
           disabled={backupDisabled}
           onClick={onBackup}
-          className="flex items-center gap-1 whitespace-nowrap rounded-lg border border-white/12 bg-white/[0.05] px-2.5 py-1.5 text-xs text-zinc-200 transition hover:bg-white/12 disabled:opacity-40"
+          className="flex items-center gap-1 whitespace-nowrap rounded-lg bg-white/[0.07] px-2.5 py-1.5 text-xs text-zinc-200 transition hover:bg-white/14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:opacity-40"
           title={backupTitle}
         >
           <Save className="h-3.5 w-3.5 shrink-0" />
@@ -229,7 +229,7 @@ export function AccountSlotRow({
             type="button"
             disabled={applyDisabled}
             onClick={onApply}
-            className="flex items-center gap-1 whitespace-nowrap rounded-lg border border-white/12 bg-white/[0.05] px-2.5 py-1.5 text-xs text-zinc-200 transition hover:bg-white/12 disabled:opacity-40"
+            className="flex items-center gap-1 whitespace-nowrap rounded-lg bg-white/[0.07] px-2.5 py-1.5 text-xs text-zinc-200 transition hover:bg-white/14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:opacity-40"
             title={applyTitle}
           >
             <Upload className="h-3.5 w-3.5 shrink-0" />
@@ -241,7 +241,7 @@ export function AccountSlotRow({
           type="button"
           disabled={defaultDisabled}
           onClick={onSetDefault}
-          className="rounded-lg border border-white/12 bg-white/[0.05] p-1.5 text-zinc-300 transition hover:bg-white/12 hover:text-amber-300 disabled:opacity-40"
+          className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:opacity-40"
           title="设为默认启动账号"
         >
           <Star className={`h-3.5 w-3.5 ${isDefault ? 'fill-current text-amber-300' : ''}`} />
@@ -250,7 +250,7 @@ export function AccountSlotRow({
         <button
           type="button"
           onClick={onStartEdit}
-          className="rounded-lg border border-white/12 bg-white/[0.05] p-1.5 text-zinc-300 transition hover:bg-white/12 hover:text-white"
+          className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           title="重命名"
         >
           <Edit3 className="h-3.5 w-3.5" />
@@ -261,14 +261,14 @@ export function AccountSlotRow({
             <button
               type="button"
               onClick={onConfirmDelete}
-              className="whitespace-nowrap rounded-lg border border-red-500/50 bg-red-500/25 px-2 py-1.5 text-[11px] font-medium text-red-200 hover:bg-red-500/40"
+              className="whitespace-nowrap rounded-lg border border-red-500/50 bg-red-500/25 px-2 py-1.5 text-[11px] font-medium text-red-200 hover:bg-red-500/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
               确定
             </button>
             <button
               type="button"
               onClick={onCancelDelete}
-              className="whitespace-nowrap rounded-lg border border-white/12 bg-white/8 px-2 py-1.5 text-[11px] text-zinc-300 hover:bg-white/15"
+              className="whitespace-nowrap rounded-lg bg-white/8 px-2 py-1.5 text-[11px] text-zinc-300 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
               取消
             </button>
@@ -277,7 +277,7 @@ export function AccountSlotRow({
           <button
             type="button"
             onClick={onRequestDelete}
-            className="rounded-lg border border-white/12 bg-white/[0.05] p-1.5 text-zinc-400 transition hover:bg-red-500/20 hover:text-red-300"
+            className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-red-500/20 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             title="删除槽位"
           >
             <Trash2 className="h-3.5 w-3.5" />

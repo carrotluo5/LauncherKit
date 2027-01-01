@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDownToLine, ExternalLink, RefreshCw } from 'lucide-react';
 import { formatBytes } from '../utils/format';
 
@@ -24,6 +24,7 @@ export interface AppUpdatePanelProps {
   sources?: ReadonlyArray<UpdateSourceOption>;
   selectedSourceId?: string;
   onSelectSource?: (id: string) => void;
+  extraSourceControl?: ReactNode;
   routeChainText?: string;
   checkingText?: string;
   downloadingText?: string;
@@ -42,6 +43,7 @@ export function AppUpdatePanel({
   sources = [],
   selectedSourceId = '',
   onSelectSource,
+  extraSourceControl,
   routeChainText,
   checkingText = '正在检查更新…',
   downloadingText = '正在下载更新…',
@@ -59,7 +61,7 @@ export function AppUpdatePanel({
   phaseRef.current = phase;
   const busy = phase !== 'idle';
   const actionClass =
-    'inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-xs font-medium text-white transition hover:bg-white/12 disabled:opacity-45';
+    'inline-flex items-center gap-2 rounded-lg bg-white/[0.07] px-3 py-2 text-xs font-medium text-white transition hover:bg-white/14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:opacity-45';
   const selectedSource = sources.find((s) => s.id === selectedSourceId) ?? sources[0];
 
   useEffect(() => {
@@ -118,7 +120,7 @@ export function AppUpdatePanel({
               : '仅桌面端支持在线更新';
 
   return (
-    <section className="w-full rounded-xl border border-white/10 bg-white/[0.03] p-4 text-left">
+    <section className="w-full rounded-xl bg-white/[0.03] p-4 text-left">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-white">启动器更新</h3>
         {modeBadge && (
@@ -141,7 +143,7 @@ export function AppUpdatePanel({
                   aria-pressed={active}
                   disabled={busy || !onSelectSource}
                   onClick={() => onSelectSource?.(src.id)}
-                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:opacity-45 ${
+                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:opacity-45 ${
                     active
                       ? 'border-[var(--accent)] bg-white/12 text-white'
                       : 'border-white/10 bg-white/[0.025] text-zinc-300 hover:border-white/20 hover:text-white'
@@ -155,6 +157,7 @@ export function AppUpdatePanel({
           {selectedSource?.description && (
             <p className="text-[11px] leading-4 text-zinc-400">{selectedSource.description}</p>
           )}
+          {extraSourceControl}
         </div>
       )}
 
@@ -187,7 +190,7 @@ export function AppUpdatePanel({
         {update?.available && (
           <button
             type="button"
-            className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition hover:brightness-105 disabled:opacity-45"
+            className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:opacity-45"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
             disabled={busy}
             onClick={() => void handleInstall()}

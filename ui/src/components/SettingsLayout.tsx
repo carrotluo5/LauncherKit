@@ -77,7 +77,7 @@ export function SettingsModalLayout<T extends string>({
       onClose={onClose}
       footer={footer}
     >
-      <div className="flex h-[min(500px,calc(85vh_-_108px))] flex-col gap-4 sm:flex-row">
+      <div className="flex h-[min(532px,calc(85vh_-_92px))] flex-col gap-4 sm:flex-row">
         <nav className="flex shrink-0 gap-1 overflow-x-auto sm:w-44 sm:flex-col sm:border-r sm:border-white/10 sm:pr-4">
           {tabs.map((t) => {
             const Icon = t.icon;
@@ -88,7 +88,7 @@ export function SettingsModalLayout<T extends string>({
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onSelectTab(t.id)}
-                className={`relative flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium leading-5 transition-colors ${
+                className={`relative flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium leading-5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                   active
                     ? 'bg-white/10 text-white'
                     : 'text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-200'
@@ -113,7 +113,7 @@ export function SettingsModalLayout<T extends string>({
 
         <div
           key={activeTab}
-          className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pr-2 [scrollbar-gutter:stable]"
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-2 pr-2 [scrollbar-gutter:stable]"
         >
           {children}
         </div>
@@ -278,7 +278,7 @@ export function SettingsSegmented<T extends string>({
               aria-checked={active}
               disabled={disabled}
               onClick={() => onChange(opt.value)}
-              className={`whitespace-nowrap rounded-[6px] px-2.5 py-1 text-xs transition-colors disabled:cursor-not-allowed ${
+              className={`whitespace-nowrap rounded-[6px] px-2.5 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed ${
                 active
                   ? 'font-bold shadow-sm'
                   : 'font-medium text-zinc-300 hover:bg-white/8 hover:text-white'
@@ -401,7 +401,7 @@ export function LogsViewer({
   onOpenDir: () => void;
 }) {
   const btnClass =
-    'flex items-center gap-1 rounded-lg border border-white/12 bg-white/5 px-2.5 py-1.5 text-xs text-zinc-200 transition hover:bg-white/10';
+    'flex items-center gap-1 rounded-lg border border-white/12 bg-white/5 px-2.5 py-1.5 text-xs text-zinc-200 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]';
 
   return (
     <div className="flex h-full flex-col gap-3">
